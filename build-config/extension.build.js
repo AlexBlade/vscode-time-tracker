@@ -2,9 +2,7 @@ const path = require('path');
 
 const extensionBuild = (mode) => {
     const buildMode = mode;
-    const buildTag = buildMode === 'production' ? '' : '.dev';
-    const devTool = buildMode === 'production' ? '' : 'source-map';
-    const plugins = [];
+    const devTool = buildMode === 'production' ? false : 'source-map';
 
     /**@type {import('webpack').Configuration}*/
     const config = {
@@ -19,7 +17,7 @@ const extensionBuild = (mode) => {
             extensions: ['.ts', '.js', '.json']
         },
         output: {
-            filename: `[name]${buildTag}.js`,
+            filename: '[name].js',
             path: path.resolve(__dirname, '../dist'),
             libraryTarget: 'commonjs2'
         },
