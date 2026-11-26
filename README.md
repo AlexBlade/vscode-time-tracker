@@ -1,9 +1,9 @@
 # **Time Tracker**
-The <span style="font-weight: bold; color: #00cccc">Time Tracker</span> extension will track your time spent during coding in the **Visual Studio Code**. Just start it in the beginning of your work using `Ctrl+Shift+P` and selecting `Time Tracker:Start`.
+The <span style="font-weight: bold; color: #00cccc">Time Tracker</span> extension measures **editor activity time** in Visual Studio Code. It counts time while tracking is active, based on editor events; it cannot tell whether you are working outside the editor or reading without interacting. Start it from the Command Palette with `Time Tracker: Start`.
 
-All time of activity which was spent on your work will be saved in `.timetracker` dot-file. You can push it to the GIT repo with your code to track time on all your devices.
+Editor activity time is saved in the project's `.timetracker` file. You can commit it to Git to carry the data between your devices.
 
-Time Tracker will stop count the time after 2 minutes of inactivity and will move to the `Paused` state. Just begin edit code, switch editor tabs or open files and Time Tracker will resume work.
+By default, after 2 minutes without editor activity, tracking pauses. Opening or switching to an editor, or moving the cursor, automatically resumes it. You can disable this behavior with `timetracker.autoResume`; when disabled, use `Time Tracker: Resume` to continue. Set `timetracker.pauseAfter` to `0` to disable auto-pause.
 
 The current session is checkpointed in `.timetracker` periodically. If Visual Studio Code closes unexpectedly, the next tracking start recovers the checkpoint as a completed session.
 
@@ -20,12 +20,12 @@ In this mode the status panel looks like shown on the picture below:
 
 Wide mode provides the following information:
 
-* Activity states
-    * `Active` - The Time Tracker is active and counting time
+* Activity states:
+* `Active` - The Time Tracker is counting editor activity time
     * `Inactive` - The Time Tracker is stopped and is not counting time. It will not start after editing or opening file
-    * `Paused` - The Time Tracker is paused and is not counting time but will start just with beginning of your activity.
-* Total time is spent on the project
-* Current session time: The time since the last pause or since `Time tracking:Start` performing.
+    * `Paused` - The Time Tracker is not counting. It resumes on editor activity if `timetracker.autoResume` is enabled, or only when you run `Time Tracker: Resume` if disabled.
+* Total editor activity time for the project
+* Current session time: editor activity time since the last resume or start.
 
 ### **Compact mode**
 
@@ -45,6 +45,7 @@ Just click on the status panel to start counting and click one more time to stop
 Use `Ctrl+Shift+P` to execute Time Tracker commands.
 * `Time Tracker: Start` - Activate time tracking
 * `Time Tracker: Pause` - Pause time tracking
+* `Time Tracker: Resume` - Resume paused time tracking
 * `Time Tracker: Stop` - Deactivate time tracking
 
 ## **Configuration**
@@ -57,8 +58,9 @@ At the moment the configuration provides options described below:
 * `timetracker.autostart.autoCreateTimeTrackingFile` - Automatically start time tracking and create `.timetracker` file if it does not exist yet
 * `timetracker.autostart.askAboutAutoStart` - Ask user before automatically start time tracking
 
-**Auto-pause behavior**
-* `timetracker.pauseAfter` - Time in seconds before the tracker will be paused. If set to 0 (zero) then auto pause will be disabled
+**Automatic pause and resume**
+* `timetracker.pauseAfter` - Seconds without editor activity before tracking pauses (default: 120). Set to 0 to disable auto-pause. Its description explains the resume behavior.
+* `timetracker.autoResume` - Resume after opening or switching to an editor or moving the cursor (default: enabled). Disable it to resume only with `Time Tracker: Resume`.
 
 **Appearance**
 * `timetracker.useCompactStatusPanel` - Use compact mode of the status bar. The default is false.

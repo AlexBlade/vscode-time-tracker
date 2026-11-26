@@ -20,6 +20,7 @@
         "onCommand:timetracker.start",
         "onCommand:timetracker.stop",
         "onCommand:timetracker.pause",
+        "onCommand:timetracker.resume",
         "onCommand:timetracker.recompute"
     ],
     "main": "dist/tracker.js",
@@ -36,6 +37,10 @@
             {
                 "command": "timetracker.pause",
                 "title": "Time Tracker: Pause"
+            },
+            {
+                "command": "timetracker.resume",
+                "title": "Time Tracker: Resume"
             },
             {
                 "command": "timetracker.recompute",
@@ -63,7 +68,13 @@
                 "timetracker.pauseAfter": {
                     "type": "number",
                     "default": 120,
-                    "description": "Time in seconds before the tracker will be paused. If set to 0 (zero) then auto pause will be disabled"
+                    "minimum": 0,
+                    "description": "Pause editor activity tracking after this many seconds without editor activity. Set to 0 to disable auto-pause. While paused, editor activity automatically resumes tracking when timetracker.autoResume is enabled."
+                },
+                "timetracker.autoResume": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Automatically resume editor activity tracking when you open or switch to an editor, or move the cursor, after auto-pause. Disable to resume only with Time Tracker: Resume."
                 },
                 "timetracker.dotTimeTrackerIndent": {
                     "type": [

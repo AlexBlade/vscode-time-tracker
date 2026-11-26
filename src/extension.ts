@@ -8,6 +8,7 @@ import { TimeTrackerState } from './tracker/TimeTrackerState';
 const tracker: TimeTracker = new TimeTracker();
 let statusBarItem: vscode.StatusBarItem;
 let useCompactStatusPanel = false;
+let autoResume = true;
 
 let ICON_STARTED = '$(debug-start)';
 let ICON_STOPPED = '$(debug-stop)';
@@ -16,6 +17,7 @@ let ICON_PAUSED = '$(debug-pause)';
 const COMMAND_START = "timetracker.start";
 const COMMAND_STOP = "timetracker.stop";
 const COMMAND_PAUSE = "timetracker.pause";
+const COMMAND_RESUME = "timetracker.resume";
 const COMMAND_RECOMPUTE = "timetracker.recompute";
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
@@ -35,6 +37,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 				if (await tracker.pause()) {
 					updateStatusBarItem(tracker);
 				}
+			}
+		}),
+		vscode.commands.registerCommand(COMMAND_RESUME, async () => {
+			if (await tracker.continue()) {
+				updateStatusBarItem(tracker);
 			}
 		}),
 		vscode.commands.registerCommand(COMMAND_RECOMPUTE, async () => {
@@ -71,6 +78,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 			if (event.affectsConfiguration('timetracker.pauseAfter')) {
 				tracker.maxIdleTimeBeforeCloseSession = vscode.workspace.getConfiguration('timetracker').pauseAfter;
 			}
+			if (event.affectsConfiguration('timetracker.autoResume')) {
+				autoResume = vscode.workspace.getConfiguration('timetracker').autoResume;
+			}
 			if (event.affectsConfiguration('timetracker.useCompactStatusPanel')) {
 				useCompactStatusPanel = vscode.workspace.getConfiguration('timetracker').useCompactStatusPanel;
 				ICON_STARTED = useCompactStatusPanel ? '$(watch)' : '$(debug-start)';
@@ -86,6 +96,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 	const autoCreateTimeTrackingFile = config.autostart.autoCreateTimeTrackingFile;
 	const askAboutStart = config.autostart.askAboutAutoStart;
 	const pauseAfter = config.pauseAfter;
+	autoResume = config.autoResume;
 	useCompactStatusPanel = config.useCompactStatusPanel;
 
 	if (useCompactStatusPanel) {
@@ -127,7 +138,7 @@ async function reactOnActions(): Promise<void> {
 			tracker.resetIdleTime();
 			break;
 		case TimeTrackerState.Paused:
-			if (await tracker.continue()) {
+			if (autoResume && await tracker.continue()) {
 				updateStatusBarItem(tracker);
 			}
 			break;
@@ -156,10 +167,12 @@ function updateStatusBarItem(timeTracker: TimeTracker) {
 	if (useCompactStatusPanel) {
 		statusBarItem.text = `${icon}${totalTime}+${currentSessionTime}`;
 	} else {
-		statusBarItem.text = `${icon} ${state}   Total: ${totalTime}   Current session: ${currentSessionTime}`;
+		statusBarItem.text = `${icon} ${state}   Editor activity: ${totalTime}   Current session: ${currentSessionTime}`;
 	}
-	statusBarItem.tooltip = `State: ${state}   Total: ${totalTime}   Current session: ${currentSessionTime}`;
-	statusBarItem.command = timeTracker.state === TimeTrackerState.Started ? COMMAND_STOP : COMMAND_START;
+	statusBarItem.tooltip = `Editor activity tracking\nState: ${state}   Total editor activity: ${totalTime}   Current session: ${currentSessionTime}\n${timeTracker.state === TimeTrackerState.Paused && autoResume ? 'Resumes automatically on editor activity.' : timeTracker.state === TimeTrackerState.Paused ? 'Resume with Time Tracker: Resume.' : 'Time counts while tracking is active; inactivity triggers auto-pause according to timetracker.pauseAfter.'}`;
+	statusBarItem.command = timeTracker.state === TimeTrackerState.Started
+		? COMMAND_STOP
+		: timeTracker.state === TimeTrackerState.Paused ? COMMAND_RESUME : COMMAND_START;
 	statusBarItem.show();
 }
 
