@@ -74,7 +74,7 @@
                 "timetracker.autoResume": {
                     "type": "boolean",
                     "default": true,
-                    "description": "Automatically resume editor activity tracking when you open or switch to an editor, or move the cursor, after auto-pause. Disable to resume only with Time Tracker: Resume."
+                    "description": "Automatically resume after auto-pause when you open or switch to an editor, or move the cursor. Manual pauses always require Time Tracker: Resume."
                 },
                 "timetracker.dotTimeTrackerIndent": {
                     "type": [

@@ -80,6 +80,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 			}
 			if (event.affectsConfiguration('timetracker.autoResume')) {
 				autoResume = vscode.workspace.getConfiguration('timetracker').autoResume;
+				updateStatusBarItem(tracker);
 			}
 			if (event.affectsConfiguration('timetracker.useCompactStatusPanel')) {
 				useCompactStatusPanel = vscode.workspace.getConfiguration('timetracker').useCompactStatusPanel;
@@ -138,7 +139,7 @@ async function reactOnActions(): Promise<void> {
 			tracker.resetIdleTime();
 			break;
 		case TimeTrackerState.Paused:
-			if (autoResume && await tracker.continue()) {
+			if (autoResume && tracker.isAutoPaused && await tracker.continue()) {
 				updateStatusBarItem(tracker);
 			}
 			break;
@@ -169,7 +170,7 @@ function updateStatusBarItem(timeTracker: TimeTracker) {
 	} else {
 		statusBarItem.text = `${icon} ${state}   Editor activity: ${totalTime}   Current session: ${currentSessionTime}`;
 	}
-	statusBarItem.tooltip = `Editor activity tracking\nState: ${state}   Total editor activity: ${totalTime}   Current session: ${currentSessionTime}\n${timeTracker.state === TimeTrackerState.Paused && autoResume ? 'Resumes automatically on editor activity.' : timeTracker.state === TimeTrackerState.Paused ? 'Resume with Time Tracker: Resume.' : 'Time counts while tracking is active; inactivity triggers auto-pause according to timetracker.pauseAfter.'}`;
+	statusBarItem.tooltip = `Editor activity tracking\nState: ${state}   Total editor activity: ${totalTime}   Current session: ${currentSessionTime}\n${timeTracker.state === TimeTrackerState.Paused && timeTracker.isAutoPaused && autoResume ? 'Resumes automatically on editor activity.' : timeTracker.state === TimeTrackerState.Paused ? 'Resume with Time Tracker: Resume.' : 'Time counts while tracking is active; inactivity triggers auto-pause according to timetracker.pauseAfter.'}`;
 	statusBarItem.command = timeTracker.state === TimeTrackerState.Started
 		? COMMAND_STOP
 		: timeTracker.state === TimeTrackerState.Paused ? COMMAND_RESUME : COMMAND_START;

@@ -3,7 +3,7 @@ The <span style="font-weight: bold; color: #00cccc">Time Tracker</span> extensio
 
 Editor activity time is saved in the project's `.timetracker` file. You can commit it to Git to carry the data between your devices.
 
-By default, after 2 minutes without editor activity, tracking pauses. Opening or switching to an editor, or moving the cursor, automatically resumes it. You can disable this behavior with `timetracker.autoResume`; when disabled, use `Time Tracker: Resume` to continue. Set `timetracker.pauseAfter` to `0` to disable auto-pause.
+By default, after 2 minutes without editor activity, tracking pauses. After an automatic pause, opening or switching to an editor, or moving the cursor, resumes tracking when `timetracker.autoResume` is enabled. A manual pause always requires `Time Tracker: Resume`. Set `timetracker.pauseAfter` to `0` to disable auto-pause.
 
 The current session is checkpointed in `.timetracker` periodically. If Visual Studio Code closes unexpectedly, the next tracking start recovers the checkpoint as a completed session.
 
@@ -60,7 +60,7 @@ At the moment the configuration provides options described below:
 
 **Automatic pause and resume**
 * `timetracker.pauseAfter` - Seconds without editor activity before tracking pauses (default: 120). Set to 0 to disable auto-pause. Its description explains the resume behavior.
-* `timetracker.autoResume` - Resume after opening or switching to an editor or moving the cursor (default: enabled). Disable it to resume only with `Time Tracker: Resume`.
+* `timetracker.autoResume` - Resume after an automatic pause when opening or switching to an editor or moving the cursor (default: enabled). Manual pauses always require `Time Tracker: Resume`.
 
 **Appearance**
 * `timetracker.useCompactStatusPanel` - Use compact mode of the status bar. The default is false.

@@ -18,6 +18,10 @@ export class TimeTracker {
     get state(): TimeTrackerState {
         return this._state;
     }
+    private _pauseReason?: 'manual' | 'idle';
+    public get isAutoPaused(): boolean {
+        return this._pauseReason === 'idle';
+    }
     private _trackedData?: TrackedData;
     public get trackedData() {
         return this._trackedData;
@@ -102,7 +106,7 @@ export class TimeTracker {
             if (this._maxIdleTimeBeforeCloseSession > 0
                 && this.idleTime >= this._maxIdleTimeBeforeCloseSession
                 && !this._autoPauseBlocked) {
-                void this.pause().then(paused => {
+                void this.pause('idle').then(paused => {
                     if (!paused && this._state === TimeTrackerState.Started) {
                         this._autoPauseBlocked = true;
                     }
@@ -145,6 +149,7 @@ export class TimeTracker {
         }
         this._trackedData = trackedData;
         this._state = TimeTrackerState.Started;
+        this._pauseReason = undefined;
         this._currentSession = session;
         this._checkpointTicks = 0;
         this._onActiveStateTick = action;
@@ -153,7 +158,7 @@ export class TimeTracker {
         return true;
     }
 
-    public async pause(): Promise<boolean> {
+    public async pause(reason: 'manual' | 'idle' = 'manual'): Promise<boolean> {
         if (this._transitionPending || !this._currentSession || this._state !== TimeTrackerState.Started) {
             return false;
         }
@@ -175,6 +180,7 @@ export class TimeTracker {
         }
         delete this._currentSession;
         this._state = TimeTrackerState.Paused;
+        this._pauseReason = reason;
         this.stopTickTimer();
         this._idleTime = 0;
         if (this._onActiveStateTick) {
@@ -205,6 +211,7 @@ export class TimeTracker {
         }
         this._trackedData = trackedData;
         this._state = TimeTrackerState.Started;
+        this._pauseReason = undefined;
         this._currentSession = session;
         this._checkpointTicks = 0;
         this.startTickTimer();
@@ -217,6 +224,7 @@ export class TimeTracker {
         }
         if (this._state === TimeTrackerState.Paused) {
             this._state = TimeTrackerState.Stopped;
+            this._pauseReason = undefined;
             this._idleTime = 0;
             if (this._onActiveStateTick) {
                 this._onActiveStateTick(this);
@@ -242,6 +250,7 @@ export class TimeTracker {
             }
             delete this._currentSession;
             this._state = TimeTrackerState.Stopped;
+            this._pauseReason = undefined;
             this.stopTickTimer();
             this._idleTime = 0;
             if (this._onActiveStateTick) {
