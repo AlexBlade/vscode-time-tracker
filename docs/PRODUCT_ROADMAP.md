@@ -1,3 +1,14 @@
+---
+trackerStatus:
+  type: plan
+title: Time Tracker Product Roadmap
+status: draft
+priority: medium
+tags:
+  - time-tracker
+  - product-roadmap
+---
+
 # Product Roadmap
 
 Этот документ фиксирует направления развития Time Tracker. Пункты — продуктовые цели и критерии результата, а не обещание сроков. Каждую инициативу следует уточнить и реализовать отдельным небольшим шагом.

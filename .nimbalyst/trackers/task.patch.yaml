@@ -1,0 +1,15 @@
+# Shared with your team. Saving this file updates it for everyone. Last changed by Alex Blade.
+
+type: task
+fields:
+  - name: parentPlan
+    set:
+      type: relationship
+      required: false
+      displayInline: true
+      relationshipTypeKey: child-of
+      targetTrackerTypes:
+        - plan
+      multiValue: false
+      inverseFieldId: roadmapTasks
+      inverseRelationshipTypeKey: parent-of
