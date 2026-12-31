@@ -23,6 +23,7 @@ export class TrackedData {
     private _operationQueue: Promise<void> = Promise.resolve();
     private _lastReadError?: string;
     private _lastWriteError?: string;
+    private _loadedContent?: Uint8Array;
 
     constructor(storageUri: vscode.Uri) {
         this._storageUri = storageUri;
@@ -96,6 +97,7 @@ export class TrackedData {
                 this._totalTime = 0;
                 this._activeSession = undefined;
                 this._lastReadError = undefined;
+                this._loadedContent = undefined;
                 return true;
             }
             this.showStorageError('read', error);
@@ -118,6 +120,7 @@ export class TrackedData {
                 end: moment(data.activeSession.end),
                 duration: data.activeSession.duration
             } : undefined;
+            this._loadedContent = content;
             this._lastReadError = undefined;
             return true;
         } catch (error) {
@@ -130,6 +133,9 @@ export class TrackedData {
         const totalTime = sessions.reduce((total, session) => total + session.duration, 0);
         const temporaryUri = this._storageUri.with({ path: `${this._storageUri.path}.tmp` });
         try {
+            if (!(await this.storageMatchesLoadedContent())) {
+                throw new Error('The .timetracker file changed outside this extension. Your changes were not saved; resolve the file conflict and try again.');
+            }
             const serialized = JSON.stringify({
                 total: totalTime,
                 sessions,
@@ -140,8 +146,12 @@ export class TrackedData {
             }
             // Stage the data beside the destination before replacing it.
             await vscode.workspace.fs.writeFile(temporaryUri, Buffer.from(serialized, 'utf8'));
+            if (!(await this.storageMatchesLoadedContent())) {
+                throw new Error('The .timetracker file changed outside this extension. Your changes were not saved; resolve the file conflict and try again.');
+            }
             await vscode.workspace.fs.rename(temporaryUri, this._storageUri, { overwrite: true });
 
+            this._loadedContent = Buffer.from(serialized, 'utf8');
             this._sessions = sessions;
             this._totalTime = totalTime;
             this._activeSession = activeSession;
@@ -151,6 +161,21 @@ export class TrackedData {
             this.showStorageError('write', error);
             return false;
         }
+    }
+
+    private async storageMatchesLoadedContent(): Promise<boolean> {
+        let currentContent: Uint8Array | undefined;
+        try {
+            currentContent = await vscode.workspace.fs.readFile(this._storageUri);
+        } catch (error) {
+            if (!(error instanceof vscode.FileSystemError) || error.code !== 'FileNotFound') {
+                throw error;
+            }
+        }
+        if (!currentContent || !this._loadedContent) {
+            return currentContent === this._loadedContent;
+        }
+        return Buffer.from(currentContent).equals(Buffer.from(this._loadedContent));
     }
 
     private runExclusive<T>(operation: () => Promise<T>): Promise<T> {

@@ -1,7 +1,9 @@
 # **Time Tracker**
 The <span style="font-weight: bold; color: #00cccc">Time Tracker</span> extension measures **editor activity time** in Visual Studio Code. It counts time while tracking is active, based on editor events; it cannot tell whether you are working outside the editor or reading without interacting. Start it from the Command Palette with `Time Tracker: Start`.
 
-Editor activity time is saved in the project's `.timetracker` file. You can commit it to Git to carry the data between your devices.
+Editor activity time is saved in the project's `.timetracker` file. It contains the project's accumulated total, completed sessions, and a checkpoint for the active session. The file belongs to the workspace and has no author identity: this is a personal tracker that can be carried between your own devices by committing and pulling it with Git. It does not provide team or per-person reporting.
+
+Git synchronizes file versions; it does not merge tracking sessions. If two devices change `.timetracker` independently, Git may report a content conflict. Resolve it manually before continuing; do not choose one side if it contains sessions you need. The extension checks that the file has not changed externally while saving and reports an error without replacing the changed file when it detects a conflict. Keep only one VS Code instance writing to a workspace at a time. Git cannot protect against simultaneous writes in the small interval between the final check and file replacement, and manual conflict resolution remains necessary when Git has already produced conflict markers.
 
 By default, after 2 minutes without editor activity, tracking pauses. After an automatic pause, opening or switching to an editor, or moving the cursor, resumes tracking when `timetracker.autoResume` is enabled. A manual pause always requires `Time Tracker: Resume`. Set `timetracker.pauseAfter` to `0` to disable auto-pause.
 
